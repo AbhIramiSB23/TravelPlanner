@@ -1,0 +1,171 @@
+:root {
+  /* Pastel & Modern Color Palette */
+  --color-primary: #8B5CF6;
+  --color-primary-light: #A78BFA;
+  --color-primary-soft: #EDE9FE;
+  --color-primary-bg: #F5F3FF;
+
+  --color-pink: #EC4899;
+  --color-pink-light: #F472B6;
+  --color-pink-soft: #FCE7F3;
+  --color-pink-bg: #FDF2F8;
+
+  --color-blue: #3B82F6;
+  --color-blue-light: #60A5FA;
+  --color-blue-soft: #DBEAFE;
+  --color-blue-bg: #EFF6FF;
+
+  --color-peach: #FB923C;
+  --color-peach-light: #FDBA74;
+  --color-peach-soft: #FFEDD5;
+  --color-peach-bg: #FFF7ED;
+
+  --color-mint: #10B981;
+  --color-mint-light: #34D399;
+  --color-mint-soft: #D1FAE5;
+  --color-mint-bg: #ECFDF5;
+
+  /* Neutrals */
+  --bg-page: #F8F9FD;
+  --bg-surface: #FFFFFF;
+  --bg-surface-glass: rgba(255, 255, 255, 0.85);
+  --border-color: rgba(226, 232, 240, 0.8);
+  --border-pastel-purple: rgba(139, 92, 246, 0.2);
+
+  --text-main: #1E293B;
+  --text-muted: #64748B;
+  --text-light: #94A3B8;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(148, 163, 184, 0.12);
+  --shadow-md: 0 10px 25px -3px rgba(139, 92, 246, 0.1), 0 4px 6px -4px rgba(139, 92, 246, 0.05);
+  --shadow-lg: 0 20px 35px -5px rgba(139, 92, 246, 0.15), 0 8px 10px -6px rgba(139, 92, 246, 0.05);
+  --shadow-hover: 0 20px 40px -8px rgba(139, 92, 246, 0.2);
+
+  /* Radius */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-full: 9999px;
+
+  /* Typography */
+  --font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-heading: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(237, 233, 254, 0.5) 0px, transparent 50%),
+    radial-gradient(at 100% 0%, rgba(253, 242, 248, 0.6) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(255, 247, 237, 0.5) 0px, transparent 50%),
+    radial-gradient(at 0% 100%, rgba(239, 246, 255, 0.5) 0px, transparent 50%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--text-main);
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: var(--font-family);
+}
+
+/* Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary-light);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(236, 72, 153, 0.5);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Custom Glassmorphism helper */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: var(--shadow-md);
+}
+
+/* Pastel Badge Classes */
+.badge-purple {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.badge-pink {
+  background-color: var(--color-pink-soft);
+  color: var(--color-pink);
+}
+
+.badge-blue {
+  background-color: var(--color-blue-soft);
+  color: var(--color-blue);
+}
+
+.badge-peach {
+  background-color: var(--color-peach-soft);
+  color: #C2410C;
+}
+
+.badge-mint {
+  background-color: var(--color-mint-soft);
+  color: #047857;
+}

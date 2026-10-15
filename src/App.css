@@ -1,0 +1,28 @@
+/* App Level Custom Modern Styles */
+
+.glass-morphism {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #8B5CF6 0%, #EC4899 50%, #FB923C 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hover-lift {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.hover-lift:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 32px -4px rgba(139, 92, 246, 0.2);
+}
+
+/* Smooth transitions for all cards */
+.MuiCard-root {
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
