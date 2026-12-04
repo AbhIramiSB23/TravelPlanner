@@ -1,5 +1,5 @@
 
-const BASE_URL = 'https://travelplannerbe-2.onrender.com';
+const BASE_URL = 'https://travelplannerbe-2.onrender.com/trips';
 
 export const getTrips = async () => {
   const response = await fetch(BASE_URL);
@@ -12,7 +12,7 @@ export const getTrips = async () => {
 };
 
 export const getTripById = async (id) => {
-  const response = await fetch(`https://travelplannerbe-2.onrender.com/trips/${id}`);
+  const response = await fetch(`${BASE_URL}/${id}`);
 
   if (!response.ok) {
     throw new Error('Failed to fetch trip');
