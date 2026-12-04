@@ -1,5 +1,5 @@
 
-const BASE_URL = 'http://localhost:5000/trips';
+const BASE_URL = 'http://localhost:3000/trips';
 
 export const getTrips = async () => {
   const response = await fetch(BASE_URL);
@@ -12,7 +12,7 @@ export const getTrips = async () => {
 };
 
 export const getTripById = async (id) => {
-  const response = await fetch(`http://localhost:5000/trips/${id}`);
+  const response = await fetch(`http://localhost:3000/trips/${id}`);
 
   if (!response.ok) {
     throw new Error('Failed to fetch trip');
