@@ -1,1 +1,1 @@
-export const BASEURL="https://travelplannerbe-6ntv.onrender.com"
+export const BASEURL="https://travelplannerbe-1-wrjz.onrender.com"
