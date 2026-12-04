@@ -1,1 +1,1 @@
-export const BASEURL="http://localhost:3000/trips"
+export const BASEURL="https://travelplannerbe-6ntv.onrender.com"
