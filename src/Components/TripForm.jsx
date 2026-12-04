@@ -1,5 +1,7 @@
+
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 import {
   Box,
   Grid,
@@ -11,9 +13,10 @@ import {
   CardContent,
   Avatar,
   Chip,
-  Alert,
   Divider,
+  InputAdornment,
 } from '@mui/material';
+
 import SaveIcon from '@mui/icons-material/Save';
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import PhotoCameraOutlinedIcon from '@mui/icons-material/PhotoCameraOutlined';
@@ -22,127 +25,278 @@ import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
 import GroupOutlinedIcon from '@mui/icons-material/GroupOutlined';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-import { SAMPLE_DESTINATION_IMAGES } from '../context/TripContext';
 
-const CATEGORIES = ['Cultural', 'Romantic', 'Adventure', 'Beach', 'Nature', 'City Break'];
+const SAMPLE_DESTINATION_IMAGES = [
+  {
+    name: 'Kyoto, Japan',
+    category: 'Cultural',
+    url: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    name: 'Paris, France',
+    category: 'Romantic',
+    url: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    name: 'Bali, Indonesia',
+    category: 'Beach',
+    url: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    name: 'Tokyo, Japan',
+    category: 'City Break',
+    url: 'https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    name: 'Swiss Alps, Switzerland',
+    category: 'Nature',
+    url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=800&q=80',
+  },
+  {
+    name: 'Kerala, India',
+    category: 'Adventure',
+    url: 'https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=800&q=80',
+  },
+];
+
+const CATEGORIES = [
+  'Cultural',
+  'Romantic',
+  'Adventure',
+  'Beach',
+  'Nature',
+  'City Break',
+];
+
 const STATUSES = ['Upcoming', 'Planning', 'Completed'];
 
-const TripForm = ({ initialData, onSubmit, isEdit = false }) => {
+const DEFAULT_IMAGE =
+  'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1000&q=80';
+
+const getDefaultFormData = () => ({
+  title: '',
+  destination: '',
+  category: 'Cultural',
+  startDate: '',
+  endDate: '',
+  budget: '',
+  travelers: 1,
+  status: 'Upcoming',
+  image: '',
+  notes: '',
+});
+
+const TripForm = ({
+  initialData = null,
+  onSubmit,
+  isEdit = false,
+}) => {
   const navigate = useNavigate();
 
-  const [formData, setFormData] = useState({
-    title: '',
-    destination: '',
-    category: 'Cultural',
-    startDate: '',
-    endDate: '',
-    budget: '',
-    travelers: 1,
-    status: 'Upcoming',
-    image: '',
-    notes: '',
-  });
-
+  const [formData, setFormData] = useState(getDefaultFormData);
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     if (initialData) {
       setFormData({
-        title: initialData.title || '',
+        title: initialData.title || initialData.name || '',
         destination: initialData.destination || '',
-        category: initialData.category || 'Cultural',
+        category: initialData.category || initialData.style || 'Cultural',
         startDate: initialData.startDate || '',
         endDate: initialData.endDate || '',
-        budget: initialData.budget || '',
+        budget: initialData.budget ?? '',
         travelers: initialData.travelers || 1,
         status: initialData.status || 'Upcoming',
         image: initialData.image || '',
         notes: initialData.notes || '',
       });
     } else {
-      // Default initial image preset
-      setFormData(prev => ({
-        ...prev,
-        destination: SAMPLE_DESTINATION_IMAGES[0].name,
-        category: SAMPLE_DESTINATION_IMAGES[0].category,
-        image: SAMPLE_DESTINATION_IMAGES[0].url,
-        title: 'Spring Voyage to Kyoto',
-        startDate: new Date().toISOString().split('T')[0],
-        endDate: new Date(Date.now() + 7 * 86400000).toISOString().split('T')[0],
-        budget: 2500,
-        travelers: 2,
-      }));
+      setFormData(getDefaultFormData());
     }
+
+    setErrors({});
+    setSubmitError('');
   }, [initialData]);
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: '' }));
-    }
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+
+    setErrors((previous) => ({
+      ...previous,
+      [name]: '',
+    }));
+
+    setSubmitError('');
   };
 
   const handleSelectPreset = (preset) => {
-    setFormData(prev => ({
-      ...prev,
+    setFormData((previous) => ({
+      ...previous,
       destination: preset.name,
       category: preset.category,
       image: preset.url,
-      title: prev.title || `Trip to ${preset.name.split(',')[0]}`,
+      title:
+        previous.title.trim() === ''
+          ? `Trip to ${preset.name.split(',')[0]}`
+          : previous.title,
+    }));
+
+    setErrors((previous) => ({
+      ...previous,
+      destination: '',
+      image: '',
     }));
   };
 
   const validate = () => {
     const newErrors = {};
-    if (!formData.title.trim()) newErrors.title = 'Trip title is required';
-    if (!formData.destination.trim()) newErrors.destination = 'Destination is required';
-    if (!formData.startDate) newErrors.startDate = 'Start date is required';
-    if (!formData.endDate) newErrors.endDate = 'End date is required';
-    if (formData.startDate && formData.endDate && formData.startDate > formData.endDate) {
+
+    if (!formData.title.trim()) {
+      newErrors.title = 'Trip title is required';
+    }
+
+    if (!formData.destination.trim()) {
+      newErrors.destination = 'Destination is required';
+    }
+
+    if (!formData.startDate) {
+      newErrors.startDate = 'Start date is required';
+    }
+
+    if (!formData.endDate) {
+      newErrors.endDate = 'End date is required';
+    }
+
+    if (
+      formData.startDate &&
+      formData.endDate &&
+      formData.endDate < formData.startDate
+    ) {
       newErrors.endDate = 'End date cannot be before start date';
     }
-    if (!formData.budget || Number(formData.budget) <= 0) {
+
+    if (
+      formData.budget === '' ||
+      !Number.isFinite(Number(formData.budget)) ||
+      Number(formData.budget) <= 0
+    ) {
       newErrors.budget = 'Please enter a valid budget amount';
     }
+
+    if (
+      !Number.isFinite(Number(formData.travelers)) ||
+      Number(formData.travelers) < 1 ||
+      !Number.isInteger(Number(formData.travelers))
+    ) {
+      newErrors.travelers = 'Enter at least one traveler';
+    }
+
     if (!formData.image.trim()) {
       newErrors.image = 'Image URL is required';
+    } else {
+      try {
+        const imageUrl = new URL(formData.image);
+        if (!['http:', 'https:'].includes(imageUrl.protocol)) {
+          newErrors.image = 'Enter a valid HTTP or HTTPS image URL';
+        }
+      } catch {
+        newErrors.image = 'Enter a valid image URL';
+      }
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!validate()) return;
-    onSubmit({
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setSubmitError('');
+
+    if (!validate()) {
+      return;
+    }
+
+    if (typeof onSubmit !== 'function') {
+      setSubmitError(
+        'The form submission handler is missing. Please check the parent page.'
+      );
+      return;
+    }
+
+    const tripData = {
       ...formData,
+      title: formData.title.trim(),
+      destination: formData.destination.trim(),
       budget: Number(formData.budget),
-      travelers: Number(formData.travelers) || 1,
-    });
+      travelers: Number(formData.travelers),
+    };
+
+    try {
+      setIsSaving(true);
+      await onSubmit(tripData);
+    } catch (error) {
+      setSubmitError(
+        error?.message || 'Unable to save this trip. Please try again.'
+      );
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleCancel = () => {
+    navigate('/my-trip');
   };
 
   return (
     <Box component="form" onSubmit={handleSubmit} noValidate>
-      {/* Quick Destination Presets */}
+      {submitError && (
+        <Box sx={{ mb: 3 }}>
+          <Typography color="error" role="alert">
+            {submitError}
+          </Typography>
+        </Box>
+      )}
+
       <Box
         sx={{
           mb: 4,
           p: 3,
           borderRadius: '20px',
-          background: 'linear-gradient(135deg, #FAF5FF 0%, #FDF2F8 50%, #FFF7ED 100%)',
+          background:
+            'linear-gradient(135deg, #FAF5FF 0%, #FDF2F8 50%, #FFF7ED 100%)',
           border: '1px solid rgba(226, 232, 240, 0.9)',
         }}
       >
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            mb: 1.5,
+          }}
+        >
           <AutoAwesomeIcon sx={{ color: '#8B5CF6', fontSize: 20 }} />
-          <Typography variant="subtitle1" sx={{ fontWeight: 700, color: '#1E293B', fontSize: '1rem' }}>
-            Popular Destinations Presets
+
+          <Typography
+            variant="subtitle1"
+            sx={{ fontWeight: 700, color: '#1E293B' }}
+          >
+            Popular Destination Presets
           </Typography>
         </Box>
-        <Typography variant="body2" sx={{ color: '#64748B', mb: 2, fontSize: '0.85rem' }}>
-          Click any destination below to auto-fill beautiful photos and travel recommendations:
+
+        <Typography
+          variant="body2"
+          sx={{ color: '#64748B', mb: 2 }}
+        >
+          Choose a destination to automatically fill in its image and category.
         </Typography>
 
         <Box
@@ -151,27 +305,42 @@ const TripForm = ({ initialData, onSubmit, isEdit = false }) => {
             gap: 1.5,
             overflowX: 'auto',
             pb: 1,
-            '::-webkit-scrollbar': { height: 6 },
-            '::-webkit-scrollbar-thumb': { backgroundColor: '#CBD5E1', borderRadius: 3 },
+            '&::-webkit-scrollbar': { height: 6 },
+            '&::-webkit-scrollbar-thumb': {
+              backgroundColor: '#CBD5E1',
+              borderRadius: 3,
+            },
           }}
         >
           {SAMPLE_DESTINATION_IMAGES.map((preset) => {
             const isSelected = formData.image === preset.url;
+
             return (
               <Box
                 key={preset.name}
+                role="button"
+                tabIndex={0}
                 onClick={() => handleSelectPreset(preset)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    handleSelectPreset(preset);
+                  }
+                }}
                 sx={{
                   flexShrink: 0,
                   cursor: 'pointer',
                   p: 0.8,
                   borderRadius: '16px',
-                  border: isSelected ? '2px solid #8B5CF6' : '1px solid rgba(226, 232, 240, 0.8)',
+                  border: isSelected
+                    ? '2px solid #8B5CF6'
+                    : '1px solid #E2E8F0',
                   backgroundColor: '#FFFFFF',
-                  boxShadow: isSelected ? '0 6px 16px rgba(139, 92, 246, 0.25)' : '0 2px 8px rgba(0,0,0,0.04)',
-                  transition: 'all 0.2s ease',
+                  boxShadow: isSelected
+                    ? '0 6px 16px rgba(139, 92, 246, 0.25)'
+                    : '0 2px 8px rgba(0,0,0,0.04)',
                   textAlign: 'center',
-                  width: 110,
+                  width: 115,
                   '&:hover': {
                     transform: 'translateY(-3px)',
                     borderColor: '#A78BFA',
@@ -182,14 +351,19 @@ const TripForm = ({ initialData, onSubmit, isEdit = false }) => {
                   variant="rounded"
                   src={preset.url}
                   alt={preset.name}
-                  sx={{ width: '100%', height: 60, borderRadius: '10px', mb: 0.8 }}
+                  sx={{
+                    width: '100%',
+                    height: 65,
+                    borderRadius: '10px',
+                    mb: 0.8,
+                  }}
                 />
+
                 <Typography
                   variant="caption"
                   sx={{
                     fontWeight: 700,
                     display: 'block',
-                    fontSize: '0.72rem',
                     color: isSelected ? '#7C3AED' : '#334155',
                     whiteSpace: 'nowrap',
                     overflow: 'hidden',
@@ -204,9 +378,7 @@ const TripForm = ({ initialData, onSubmit, isEdit = false }) => {
         </Box>
       </Box>
 
-      {/* Main Form Fields and Live Preview Grid */}
       <Grid container spacing={4}>
-        {/* Left Inputs Column */}
         <Grid item xs={12} lg={7}>
           <Card
             sx={{
@@ -217,12 +389,14 @@ const TripForm = ({ initialData, onSubmit, isEdit = false }) => {
               boxShadow: '0 10px 30px -4px rgba(139, 92, 246, 0.08)',
             }}
           >
-            <Typography variant="h6" sx={{ fontWeight: 800, color: '#1E293B', mb: 3 }}>
+            <Typography
+              variant="h6"
+              sx={{ fontWeight: 800, color: '#1E293B', mb: 3 }}
+            >
               {isEdit ? 'Update Trip Details' : 'Create New Journey'}
             </Typography>
 
             <Grid container spacing={2.5}>
-              {/* Title */}
               <Grid item xs={12}>
                 <TextField
                   fullWidth
@@ -237,7 +411,6 @@ const TripForm = ({ initialData, onSubmit, isEdit = false }) => {
                 />
               </Grid>
 
-              {/* Destination */}
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
@@ -252,7 +425,6 @@ const TripForm = ({ initialData, onSubmit, isEdit = false }) => {
                 />
               </Grid>
 
-              {/* Category */}
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
@@ -262,15 +434,14 @@ const TripForm = ({ initialData, onSubmit, isEdit = false }) => {
                   value={formData.category}
                   onChange={handleChange}
                 >
-                  {CATEGORIES.map((cat) => (
-                    <MenuItem key={cat} value={cat}>
-                      {cat}
+                  {CATEGORIES.map((category) => (
+                    <MenuItem key={category} value={category}>
+                      {category}
                     </MenuItem>
                   ))}
                 </TextField>
               </Grid>
 
-              {/* Dates */}
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
@@ -301,20 +472,24 @@ const TripForm = ({ initialData, onSubmit, isEdit = false }) => {
                 />
               </Grid>
 
-              {/* Budget & Travelers */}
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
                   type="number"
-                  label="Estimated Budget (USD $)"
+                  label="Estimated Budget (USD)"
                   name="budget"
                   placeholder="2500"
                   value={formData.budget}
                   onChange={handleChange}
                   error={Boolean(errors.budget)}
                   helperText={errors.budget}
+                  inputProps={{ min: 1 }}
                   InputProps={{
-                    startAdornment: <AttachMoneyIcon sx={{ color: '#10B981', mr: 0.5 }} />,
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <AttachMoneyIcon sx={{ color: '#10B981' }} />
+                      </InputAdornment>
+                    ),
                   }}
                   required
                 />
@@ -326,16 +501,21 @@ const TripForm = ({ initialData, onSubmit, isEdit = false }) => {
                   type="number"
                   label="Number of Travelers"
                   name="travelers"
-                  inputProps={{ min: 1, max: 50 }}
+                  inputProps={{ min: 1, max: 50, step: 1 }}
                   value={formData.travelers}
                   onChange={handleChange}
+                  error={Boolean(errors.travelers)}
+                  helperText={errors.travelers}
                   InputProps={{
-                    startAdornment: <GroupOutlinedIcon sx={{ color: '#64748B', mr: 0.5 }} />,
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <GroupOutlinedIcon sx={{ color: '#64748B' }} />
+                      </InputAdornment>
+                    ),
                   }}
                 />
               </Grid>
 
-              {/* Status */}
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
@@ -353,7 +533,6 @@ const TripForm = ({ initialData, onSubmit, isEdit = false }) => {
                 </TextField>
               </Grid>
 
-              {/* Image URL */}
               <Grid item xs={12} sm={6}>
                 <TextField
                   fullWidth
@@ -363,15 +542,22 @@ const TripForm = ({ initialData, onSubmit, isEdit = false }) => {
                   value={formData.image}
                   onChange={handleChange}
                   error={Boolean(errors.image)}
-                  helperText={errors.image || 'Paste image link or pick from presets above'}
+                  helperText={
+                    errors.image || 'Paste an image link or select a preset.'
+                  }
                   InputProps={{
-                    startAdornment: <PhotoCameraOutlinedIcon sx={{ color: '#8B5CF6', mr: 0.5 }} />,
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <PhotoCameraOutlinedIcon
+                          sx={{ color: '#8B5CF6' }}
+                        />
+                      </InputAdornment>
+                    ),
                   }}
                   required
                 />
               </Grid>
 
-              {/* Notes */}
               <Grid item xs={12}>
                 <TextField
                   fullWidth
@@ -379,29 +565,34 @@ const TripForm = ({ initialData, onSubmit, isEdit = false }) => {
                   rows={4}
                   label="Trip Notes, Highlights & Packing Tips"
                   name="notes"
-                  placeholder="Describe your planned highlights, flight info, hotel reservations, or must-see spots..."
+                  placeholder="Add travel highlights, hotel details, or packing tips..."
                   value={formData.notes}
                   onChange={handleChange}
                 />
               </Grid>
             </Grid>
 
-            {/* Form Action Buttons */}
-            <Box sx={{ mt: 4, display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
+            <Divider sx={{ my: 3 }} />
+
+            <Box
+              sx={{
+                display: 'flex',
+                gap: 2,
+                justifyContent: 'flex-end',
+                flexWrap: 'wrap',
+              }}
+            >
               <Button
                 variant="outlined"
                 startIcon={<CancelOutlinedIcon />}
-                onClick={() => navigate('/my-trip')}
+                onClick={handleCancel}
+                disabled={isSaving}
                 sx={{
                   borderRadius: '12px',
                   borderColor: '#E2E8F0',
                   color: '#64748B',
                   px: 3,
                   py: 1.1,
-                  '&:hover': {
-                    borderColor: '#CBD5E1',
-                    backgroundColor: '#F8FAFC',
-                  },
                 }}
               >
                 Cancel
@@ -411,28 +602,42 @@ const TripForm = ({ initialData, onSubmit, isEdit = false }) => {
                 type="submit"
                 variant="contained"
                 startIcon={<SaveIcon />}
+                disabled={isSaving}
                 sx={{
                   borderRadius: '12px',
-                  background: 'linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%)',
+                  background:
+                    'linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%)',
                   px: 4,
                   py: 1.1,
                   fontWeight: 700,
-                  boxShadow: '0 8px 20px rgba(139, 92, 246, 0.25)',
                   '&:hover': {
-                    background: 'linear-gradient(135deg, #7C3AED 0%, #DB2777 100%)',
+                    background:
+                      'linear-gradient(135deg, #7C3AED 0%, #DB2777 100%)',
                   },
                 }}
               >
-                {isEdit ? 'Save Changes' : 'Create Trip'}
+                {isSaving
+                  ? 'Saving...'
+                  : isEdit
+                    ? 'Save Changes'
+                    : 'Create Trip'}
               </Button>
             </Box>
           </Card>
         </Grid>
 
-        {/* Right Live Preview Column */}
         <Grid item xs={12} lg={5}>
           <Box sx={{ position: { lg: 'sticky' }, top: 100 }}>
-            <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#64748B', mb: 1.5, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+            <Typography
+              variant="subtitle2"
+              sx={{
+                fontWeight: 700,
+                color: '#64748B',
+                mb: 1.5,
+                textTransform: 'uppercase',
+                letterSpacing: '0.05em',
+              }}
+            >
               Live Trip Preview
             </Typography>
 
@@ -445,16 +650,28 @@ const TripForm = ({ initialData, onSubmit, isEdit = false }) => {
                 boxShadow: '0 16px 36px -6px rgba(139, 92, 246, 0.16)',
               }}
             >
-              {/* Preview Image */}
-              <Box sx={{ position: 'relative', height: 220, backgroundColor: '#F1F5F9' }}>
-                <img
-                  src={formData.image || 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1000&q=80'}
-                  alt="Preview"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                  onError={(e) => {
-                    e.target.src = 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=1000&q=80';
+              <Box
+                sx={{
+                  position: 'relative',
+                  height: 220,
+                  backgroundColor: '#F1F5F9',
+                }}
+              >
+                <Box
+                  component="img"
+                  src={formData.image || DEFAULT_IMAGE}
+                  alt={formData.destination || 'Trip destination preview'}
+                  onError={(event) => {
+                    event.currentTarget.onerror = null;
+                    event.currentTarget.src = DEFAULT_IMAGE;
+                  }}
+                  sx={{
+                    width: '100%',
+                    height: '100%',
+                    objectFit: 'cover',
                   }}
                 />
+
                 <Chip
                   label={formData.category || 'Cultural'}
                   size="small"
@@ -462,11 +679,12 @@ const TripForm = ({ initialData, onSubmit, isEdit = false }) => {
                     position: 'absolute',
                     top: 14,
                     left: 14,
-                    backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                    backgroundColor: 'rgba(255,255,255,0.9)',
                     fontWeight: 700,
                     color: '#8B5CF6',
                   }}
                 />
+
                 <Chip
                   label={formData.status || 'Upcoming'}
                   size="small"
@@ -474,7 +692,7 @@ const TripForm = ({ initialData, onSubmit, isEdit = false }) => {
                     position: 'absolute',
                     top: 14,
                     right: 14,
-                    backgroundColor: 'rgba(139, 92, 246, 0.9)',
+                    backgroundColor: 'rgba(139,92,246,0.9)',
                     color: '#FFFFFF',
                     fontWeight: 700,
                   }}
@@ -482,42 +700,121 @@ const TripForm = ({ initialData, onSubmit, isEdit = false }) => {
               </Box>
 
               <CardContent sx={{ p: 3 }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, color: '#8B5CF6', mb: 1 }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 0.8,
+                    color: '#8B5CF6',
+                    mb: 1,
+                  }}
+                >
                   <LocationOnOutlinedIcon sx={{ fontSize: 18 }} />
+
                   <Typography variant="subtitle2" sx={{ fontWeight: 700 }}>
                     {formData.destination || 'Destination Name'}
                   </Typography>
                 </Box>
 
-                <Typography variant="h6" sx={{ fontWeight: 800, color: '#1E293B', mb: 2, fontSize: '1.25rem' }}>
+                <Typography
+                  variant="h6"
+                  sx={{
+                    fontWeight: 800,
+                    color: '#1E293B',
+                    mb: 2,
+                    overflowWrap: 'anywhere',
+                  }}
+                >
                   {formData.title || 'Your Trip Title'}
                 </Typography>
 
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.2, mb: 2.5 }}>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#64748B' }}>
-                    <CalendarMonthOutlinedIcon sx={{ fontSize: 18, color: '#94A3B8' }} />
-                    <Typography variant="body2" sx={{ fontSize: '0.85rem' }}>
-                      {formData.startDate || 'Start Date'} — {formData.endDate || 'End Date'}
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 1.2,
+                    mb: 2.5,
+                  }}
+                >
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                      color: '#64748B',
+                    }}
+                  >
+                    <CalendarMonthOutlinedIcon
+                      sx={{ fontSize: 18, color: '#94A3B8' }}
+                    />
+
+                    <Typography variant="body2">
+                      {formData.startDate || 'Start Date'} —{' '}
+                      {formData.endDate || 'End Date'}
                     </Typography>
                   </Box>
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, color: '#64748B' }}>
-                    <GroupOutlinedIcon sx={{ fontSize: 18, color: '#94A3B8' }} />
-                    <Typography variant="body2" sx={{ fontSize: '0.85rem' }}>
-                      {formData.travelers} {Number(formData.travelers) === 1 ? 'traveler' : 'travelers'}
+
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                      color: '#64748B',
+                    }}
+                  >
+                    <GroupOutlinedIcon
+                      sx={{ fontSize: 18, color: '#94A3B8' }}
+                    />
+
+                    <Typography variant="body2">
+                      {formData.travelers}{' '}
+                      {Number(formData.travelers) === 1
+                        ? 'traveler'
+                        : 'travelers'}
                     </Typography>
                   </Box>
                 </Box>
 
                 <Divider sx={{ my: 2 }} />
 
-                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <Typography variant="caption" sx={{ color: '#94A3B8', fontWeight: 600 }}>
+                <Box
+                  sx={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 2,
+                  }}
+                >
+                  <Typography
+                    variant="caption"
+                    sx={{ color: '#94A3B8', fontWeight: 600 }}
+                  >
                     ESTIMATED BUDGET
                   </Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: '#10B981' }}>
+
+                  <Typography
+                    variant="h6"
+                    sx={{
+                      fontWeight: 800,
+                      color: '#10B981',
+                      overflowWrap: 'anywhere',
+                    }}
+                  >
                     ${Number(formData.budget || 0).toLocaleString()}
                   </Typography>
                 </Box>
+
+                {formData.notes && (
+                  <>
+                    <Divider sx={{ my: 2 }} />
+                    <Typography
+                      variant="body2"
+                      sx={{ color: '#64748B', whiteSpace: 'pre-wrap' }}
+                    >
+                      {formData.notes}
+                    </Typography>
+                  </>
+                )}
               </CardContent>
             </Card>
           </Box>

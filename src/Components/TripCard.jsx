@@ -70,10 +70,19 @@ const TripCard = ({ trip }) => {
     }
   };
 
-  const handleDeleteConfirm = () => {
-    deleteTrip(trip.id);
+  
+
+  
+const handleDeleteConfirm = async () => {
+  try {
+    await deleteTrip(trip.id);
     setDeleteOpen(false);
-  };
+  } catch (error) {
+    console.error('Failed to delete trip:', error);
+    alert('Unable to delete trip. Please try again.');
+  }
+};
+
 
   return (
     <>
@@ -87,6 +96,7 @@ const TripCard = ({ trip }) => {
           display: 'flex',
           flexDirection: 'column',
           height: '100%',
+          width:'100%',
           transition: 'all 0.35s cubic-bezier(0.16, 1, 0.3, 1)',
           '&:hover': {
             transform: 'translateY(-6px)',

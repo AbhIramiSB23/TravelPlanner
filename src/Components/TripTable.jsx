@@ -70,13 +70,29 @@ const TripTable = ({ trips }) => {
     setDeleteOpen(true);
   };
 
-  const handleConfirmDelete = () => {
-    if (selectedTrip) {
-      deleteTrip(selectedTrip.id);
-      setDeleteOpen(false);
-      setSelectedTrip(null);
-    }
-  };
+  // const handleConfirmDelete = () => {
+  //   if (selectedTrip) {
+  //     deleteTrip(selectedTrip.id);
+  //     setDeleteOpen(false);
+  //     setSelectedTrip(null);
+  //   }
+  // };
+
+
+  
+const handleConfirmDelete = async () => {
+  if (!selectedTrip) return;
+
+  try {
+    await deleteTrip(selectedTrip.id);
+    setDeleteOpen(false);
+    setSelectedTrip(null);
+  } catch (error) {
+    console.error('Failed to delete trip:', error);
+    alert('Unable to delete trip. Please try again.');
+  }
+};
+
 
   if (!trips || trips.length === 0) {
     return (

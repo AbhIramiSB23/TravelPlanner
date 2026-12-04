@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -9,9 +10,8 @@ import {
   Chip,
   IconButton,
   Tooltip,
-  TextField,
-  InputAdornment,
 } from '@mui/material';
+
 import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff';
 import LuggageOutlinedIcon from '@mui/icons-material/LuggageOutlined';
 import AttachMoneyOutlinedIcon from '@mui/icons-material/AttachMoneyOutlined';
@@ -29,39 +29,75 @@ import StatsCard from '../Components/StatsCard';
 import TripCard from '../Components/TripCard';
 import TripTable from '../Components/TripTable';
 
-const CATEGORIES = ['All', 'Cultural', 'Romantic', 'Adventure', 'Beach', 'Nature'];
+const CATEGORIES = [
+  'All',
+  'Cultural',
+  'Romantic',
+  'Adventure',
+  'Beach',
+  'Nature',
+];
 
 const Home = () => {
   const navigate = useNavigate();
-  const { trips, stats, resetDefaultTrips, showNotification } = useTrips();
-  const [demoSearch, setDemoSearch] = useState('');
+
+  const {
+    trips = [],
+    stats = {},
+    resetDefaultTrips,
+  } = useTrips();
+
   const [selectedCategory, setSelectedCategory] = useState('All');
-  const [viewMode, setViewMode] = useState('grid'); // 'grid' | 'table'
+  const [viewMode, setViewMode] = useState('grid');
 
-  const filteredTrips = trips.filter((trip) => {
-    if (selectedCategory === 'All') return true;
-    return trip.category === selectedCategory;
+  const safeTrips = Array.isArray(trips) ? trips : [];
+
+  const upcomingTrips = safeTrips.filter(
+    (trip) => String(trip.status || '').toLowerCase() === 'upcoming'
+  );
+
+  const totalBudget = safeTrips.reduce((total, trip) => {
+    const budget = Number(trip.budget);
+    return total + (Number.isFinite(budget) ? budget : 0);
+  }, 0);
+
+  const uniqueDestinations = new Set(
+    safeTrips
+      .map((trip) =>
+        String(trip.destination || trip.title || trip.name || '')
+          .trim()
+          .toLowerCase()
+      )
+      .filter(Boolean)
+  ).size;
+
+  const filteredTrips = safeTrips.filter((trip) => {
+    const category = String(
+      trip.category || trip.style || ''
+    ).toLowerCase();
+
+    return (
+      selectedCategory === 'All' ||
+      category === selectedCategory.toLowerCase()
+    );
   });
-
-  const upcomingTrips = trips.filter(t => t.status === 'Upcoming');
 
   return (
     <Box sx={{ py: { xs: 3, md: 5 }, minHeight: 'calc(100vh - 160px)' }}>
       <Container maxWidth="lg">
-        {/* Hero Section */}
         <Box
           sx={{
             mb: { xs: 4, md: 6 },
             p: { xs: 3.5, sm: 5, md: 6 },
             borderRadius: { xs: '20px', md: '28px' },
-            background: 'linear-gradient(135deg, rgba(245, 243, 255, 0.95) 0%, rgba(253, 242, 248, 0.95) 50%, rgba(255, 247, 237, 0.95) 100%)',
-            border: '1px solid rgba(226, 232, 240, 0.9)',
-            boxShadow: '0 20px 40px -10px rgba(139, 92, 246, 0.12)',
+            background:
+              'linear-gradient(135deg, rgba(245,243,255,0.95) 0%, rgba(253,242,248,0.95) 50%, rgba(255,247,237,0.95) 100%)',
+            border: '1px solid rgba(226,232,240,0.9)',
+            boxShadow: '0 20px 40px -10px rgba(139,92,246,0.12)',
             position: 'relative',
             overflow: 'hidden',
           }}
         >
-          {/* Subtle Decorative Elements */}
           <Box
             sx={{
               position: 'absolute',
@@ -70,10 +106,12 @@ const Home = () => {
               width: 220,
               height: 220,
               borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(236, 72, 153, 0.15) 0%, rgba(255,255,255,0) 70%)',
+              background:
+                'radial-gradient(circle, rgba(236,72,153,0.15) 0%, rgba(255,255,255,0) 70%)',
               pointerEvents: 'none',
             }}
           />
+
           <Box
             sx={{
               position: 'absolute',
@@ -82,16 +120,36 @@ const Home = () => {
               width: 260,
               height: 260,
               borderRadius: '50%',
-              background: 'radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, rgba(255,255,255,0) 70%)',
+              background:
+                'radial-gradient(circle, rgba(139,92,246,0.12) 0%, rgba(255,255,255,0) 70%)',
               pointerEvents: 'none',
             }}
           />
 
           <Grid container spacing={3} alignItems="center">
             <Grid item xs={12} md={8}>
-              <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 1, px: 2, py: 0.6, mb: 2, borderRadius: '999px', backgroundColor: 'rgba(255, 255, 255, 0.8)', border: '1px solid rgba(139, 92, 246, 0.2)' }}>
+              <Box
+                sx={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 1,
+                  px: 2,
+                  py: 0.6,
+                  mb: 2,
+                  borderRadius: '999px',
+                  backgroundColor: 'rgba(255,255,255,0.8)',
+                  border: '1px solid rgba(139,92,246,0.2)',
+                }}
+              >
                 <AutoAwesomeIcon sx={{ fontSize: 16, color: '#8B5CF6' }} />
-                <Typography variant="caption" sx={{ fontWeight: 700, color: '#7C3AED', letterSpacing: '0.03em' }}>
+                <Typography
+                  variant="caption"
+                  sx={{
+                    fontWeight: 700,
+                    color: '#7C3AED',
+                    letterSpacing: '0.03em',
+                  }}
+                >
                   WANDERLUST ADVENTURE HUB
                 </Typography>
               </Box>
@@ -110,7 +168,8 @@ const Home = () => {
                 <Box
                   component="span"
                   sx={{
-                    background: 'linear-gradient(135deg, #8B5CF6 0%, #EC4899 50%, #FB923C 100%)',
+                    background:
+                      'linear-gradient(135deg, #8B5CF6 0%, #EC4899 50%, #FB923C 100%)',
                     WebkitBackgroundClip: 'text',
                     WebkitTextFillColor: 'transparent',
                   }}
@@ -125,61 +184,93 @@ const Home = () => {
                   color: '#64748B',
                   fontSize: { xs: '0.95rem', md: '1.08rem' },
                   maxWidth: 580,
-                  mb: 3.5,
+                  mb: 3,
                   lineHeight: 1.6,
                 }}
               >
-                Organize your dream destinations, track travel budgets, schedule itineraries, and keep all your memorable trips together in one sweet pastel dashboard.
+                Organize your dream destinations, track travel budgets,
+                schedule itineraries, and keep all your memorable trips
+                together in one sweet pastel dashboard.
               </Typography>
 
-              {/* Search Box and Search Button (UI Demo Only) */}
               <Box
                 sx={{
                   display: 'flex',
-                  gap: 1.5,
+                  alignItems: 'flex-start',
+                  gap: 2,
                   maxWidth: 540,
                   mb: 3.5,
-                  p: 0.8,
-                  backgroundColor: 'rgba(255, 255, 255, 0.95)',
-                  borderRadius: '16px',
-                  border: '1px solid rgba(226, 232, 240, 0.9)',
-                  boxShadow: '0 4px 16px rgba(139, 92, 246, 0.08)',
+                  p: 2.5,
+                  borderRadius: '18px',
+                  background:
+                    'linear-gradient(135deg, rgba(255,255,255,0.85), rgba(250,245,255,0.9))',
+                  border: '1px solid rgba(196,181,253,0.5)',
+                  boxShadow: '0 8px 24px rgba(139,92,246,0.07)',
+                  position: 'relative',
+                  zIndex: 1,
                 }}
               >
-                <TextField
-                  fullWidth
-                  placeholder="Search destinations (e.g. Kyoto, Paris, Swiss Alps)..."
-                  value={demoSearch}
-                  onChange={(e) => setDemoSearch(e.target.value)}
-                  variant="standard"
-                  InputProps={{
-                    disableUnderline: true,
-                    startAdornment: (
-                      <InputAdornment position="start" sx={{ pl: 1.5 }}>
-                        <SearchIcon sx={{ color: '#8B5CF6' }} />
-                      </InputAdornment>
-                    ),
-                  }}
-                  sx={{ py: 0.5 }}
-                />
-                <Button
-                  variant="contained"
-                  startIcon={<SearchIcon />}
-                  onClick={() => showNotification('UI Demo: Search button clicked. (No search or backend connected)', 'info')}
+                <Box
                   sx={{
-                    px: 3,
-                    borderRadius: '12px',
-                    whiteSpace: 'nowrap',
-                    fontWeight: 700,
-                    background: 'linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%)',
-                    boxShadow: '0 4px 12px rgba(139, 92, 246, 0.25)',
-                    '&:hover': {
-                      background: 'linear-gradient(135deg, #7C3AED 0%, #DB2777 100%)',
-                    },
+                    minWidth: 44,
+                    height: 44,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    borderRadius: '14px',
+                    background: 'linear-gradient(135deg, #EDE9FE, #FCE7F3)',
+                    color: '#8B5CF6',
                   }}
                 >
-                  Search
-                </Button>
+                  <PublicOutlinedIcon />
+                </Box>
+
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography
+                    variant="subtitle1"
+                    sx={{ fontWeight: 800, color: '#312E81', mb: 0.5 }}
+                  >
+                    Every trip tells a story ✨
+                  </Typography>
+
+                  <Typography
+                    variant="body2"
+                    sx={{ color: '#64748B', lineHeight: 1.7, mb: 1.5 }}
+                  >
+                    Turn your travel dreams into memorable experiences.
+                    Explore new destinations, organize your itineraries,
+                    manage your budget, and make every journey uniquely yours.
+                  </Typography>
+
+                  <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                    {['✈ Explore', '📅 Organize', '♡ Make Memories'].map((item) => (
+                      <Chip
+                        key={item}
+                        label={item}
+                        size="small"
+                        sx={{
+                          backgroundColor: '#FFFFFF',
+                          color: '#7C3AED',
+                          border: '1px solid #EDE9FE',
+                          fontWeight: 600,
+                          fontSize: '0.75rem',
+                        }}
+                      />
+                    ))}
+                  </Box>
+
+                  <Typography
+                    variant="caption"
+                    sx={{
+                      display: 'block',
+                      mt: 1.5,
+                      color: '#9333EA',
+                      fontStyle: 'italic',
+                    }}
+                  >
+                    “Collect moments, not just miles.”
+                  </Typography>
+                </Box>
               </Box>
 
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2 }}>
@@ -195,7 +286,7 @@ const Home = () => {
                     fontSize: '0.98rem',
                     fontWeight: 700,
                     background: 'linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%)',
-                    boxShadow: '0 10px 25px rgba(139, 92, 246, 0.3)',
+                    boxShadow: '0 10px 25px rgba(139,92,246,0.3)',
                     '&:hover': {
                       background: 'linear-gradient(135deg, #7C3AED 0%, #DB2777 100%)',
                       transform: 'translateY(-2px)',
@@ -216,7 +307,7 @@ const Home = () => {
                     fontSize: '0.98rem',
                     fontWeight: 700,
                     borderColor: '#CBD5E1',
-                    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                    backgroundColor: 'rgba(255,255,255,0.8)',
                     color: '#475569',
                     '&:hover': {
                       borderColor: '#8B5CF6',
@@ -225,20 +316,18 @@ const Home = () => {
                     },
                   }}
                 >
-                  View All Trips ({trips.length})
+                  View All Trips ({safeTrips.length})
                 </Button>
 
                 <Tooltip title="Sample Trips Demonstration">
                   <IconButton
                     onClick={resetDefaultTrips}
                     sx={{
-                      backgroundColor: 'rgba(255, 255, 255, 0.7)',
+                      backgroundColor: 'rgba(255,255,255,0.7)',
                       border: '1px solid #E2E8F0',
                       borderRadius: '14px',
                       color: '#8B5CF6',
-                      '&:hover': {
-                        backgroundColor: '#EDE9FE',
-                      },
+                      '&:hover': { backgroundColor: '#EDE9FE' },
                     }}
                   >
                     <RestartAltIcon />
@@ -247,27 +336,40 @@ const Home = () => {
               </Box>
             </Grid>
 
-            {/* Hero Quick Preview Card */}
             <Grid item xs={12} md={4}>
               <Box
                 sx={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                  backgroundColor: 'rgba(255,255,255,0.9)',
                   backdropFilter: 'blur(12px)',
                   borderRadius: '24px',
                   p: 3,
-                  border: '1px solid rgba(255, 255, 255, 0.8)',
-                  boxShadow: '0 15px 35px -5px rgba(139, 92, 246, 0.15)',
+                  border: '1px solid rgba(255,255,255,0.8)',
+                  boxShadow: '0 15px 35px -5px rgba(139,92,246,0.15)',
                 }}
               >
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#8B5CF6', mb: 1, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                <Typography
+                  variant="subtitle2"
+                  sx={{
+                    fontWeight: 700,
+                    color: '#8B5CF6',
+                    mb: 1,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.05em',
+                  }}
+                >
                   Next Expedition
                 </Typography>
+
                 {upcomingTrips.length > 0 ? (
                   <Box>
                     <Box
                       component="img"
                       src={upcomingTrips[0].image}
-                      alt={upcomingTrips[0].destination}
+                      alt={
+                        upcomingTrips[0].destination ||
+                        upcomingTrips[0].title ||
+                        'Upcoming trip'
+                      }
                       sx={{
                         width: '100%',
                         height: 140,
@@ -276,12 +378,29 @@ const Home = () => {
                         mb: 1.5,
                       }}
                     />
-                    <Typography variant="h6" sx={{ fontWeight: 800, fontSize: '1.05rem', color: '#1E293B', mb: 0.5 }}>
-                      {upcomingTrips[0].title}
+
+                    <Typography
+                      variant="h6"
+                      sx={{
+                        fontWeight: 800,
+                        fontSize: '1.05rem',
+                        color: '#1E293B',
+                        mb: 0.5,
+                      }}
+                    >
+                      {upcomingTrips[0].title ||
+                        upcomingTrips[0].name ||
+                        upcomingTrips[0].destination}
                     </Typography>
-                    <Typography variant="body2" sx={{ color: '#64748B', fontSize: '0.85rem', mb: 2 }}>
-                      📍 {upcomingTrips[0].destination} • {upcomingTrips[0].startDate}
+
+                    <Typography
+                      variant="body2"
+                      sx={{ color: '#64748B', fontSize: '0.85rem', mb: 2 }}
+                    >
+                      📍 {upcomingTrips[0].destination || 'Destination not set'} •{' '}
+                      {upcomingTrips[0].startDate || 'Date not set'}
                     </Typography>
+
                     <Button
                       fullWidth
                       variant="text"
@@ -317,25 +436,28 @@ const Home = () => {
           </Grid>
         </Box>
 
-        {/* Dashboard Colorful Statistic Cards */}
         <Box sx={{ mb: { xs: 5, md: 7 } }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 3 }}>
-            <Box>
-              <Typography variant="h4" sx={{ fontWeight: 800, color: '#1E293B', fontSize: { xs: '1.4rem', sm: '1.8rem' } }}>
-                Travel Statistics
-              </Typography>
-              <Typography variant="body2" sx={{ color: '#64748B' }}>
-                Snapshot of your active planning and completed expeditions
-              </Typography>
-            </Box>
+          <Box sx={{ mb: 3 }}>
+            <Typography
+              variant="h4"
+              sx={{
+                fontWeight: 800,
+                color: '#1E293B',
+                fontSize: { xs: '1.4rem', sm: '1.8rem' },
+              }}
+            >
+              Travel Statistics
+            </Typography>
+            <Typography variant="body2" sx={{ color: '#64748B' }}>
+              Snapshot of your active planning and completed expeditions
+            </Typography>
           </Box>
 
-          <Grid container spacing={3}>
-            {/* Total Trips */}
-            <Grid item xs={12} sm={6} md={3}>
+          <Grid container spacing={3} alignItems="stretch">
+            <Grid item xs={12} sm={6} md={3} sx={{ display: 'flex' }}>
               <StatsCard
                 title="Total Trips"
-                value={stats.totalTrips}
+                value={stats.totalTrips ?? safeTrips.length}
                 subtitle="All planned adventures"
                 icon={<LuggageOutlinedIcon sx={{ fontSize: 28 }} />}
                 color="purple"
@@ -343,11 +465,10 @@ const Home = () => {
               />
             </Grid>
 
-            {/* Upcoming */}
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={6} md={3} sx={{ display: 'flex' }}>
               <StatsCard
                 title="Upcoming"
-                value={stats.upcomingTrips}
+                value={upcomingTrips.length}
                 subtitle="Ready to depart soon"
                 icon={<EventAvailableOutlinedIcon sx={{ fontSize: 28 }} />}
                 color="pink"
@@ -355,11 +476,10 @@ const Home = () => {
               />
             </Grid>
 
-            {/* Total Budget */}
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={6} md={3} sx={{ display: 'flex' }}>
               <StatsCard
                 title="Total Budget"
-                value={`$${stats.totalBudget.toLocaleString()}`}
+                value={`₹${totalBudget.toLocaleString('en-IN')}`}
                 subtitle="Across all itineraries"
                 icon={<AttachMoneyOutlinedIcon sx={{ fontSize: 28 }} />}
                 color="mint"
@@ -367,11 +487,10 @@ const Home = () => {
               />
             </Grid>
 
-            {/* Visited / Destinations */}
-            <Grid item xs={12} sm={6} md={3}>
+            <Grid item xs={12} sm={6} md={3} sx={{ display: 'flex' }}>
               <StatsCard
                 title="Destinations"
-                value={stats.uniqueDestinations}
+                value={uniqueDestinations}
                 subtitle="Unique world locations"
                 icon={<PublicOutlinedIcon sx={{ fontSize: 28 }} />}
                 color="peach"
@@ -381,7 +500,6 @@ const Home = () => {
           </Grid>
         </Box>
 
-        {/* Explore Journeys Section with Category Filter and View Toggle */}
         <Box sx={{ mb: 6 }}>
           <Box
             sx={{
@@ -394,7 +512,14 @@ const Home = () => {
             }}
           >
             <Box>
-              <Typography variant="h4" sx={{ fontWeight: 800, color: '#1E293B', fontSize: { xs: '1.4rem', sm: '1.8rem' } }}>
+              <Typography
+                variant="h4"
+                sx={{
+                  fontWeight: 800,
+                  color: '#1E293B',
+                  fontSize: { xs: '1.4rem', sm: '1.8rem' },
+                }}
+              >
                 Featured Itineraries
               </Typography>
               <Typography variant="body2" sx={{ color: '#64748B' }}>
@@ -402,7 +527,6 @@ const Home = () => {
               </Typography>
             </Box>
 
-            {/* View Mode Toggle */}
             <Box
               sx={{
                 display: 'flex',
@@ -420,7 +544,10 @@ const Home = () => {
                   onClick={() => setViewMode('grid')}
                   sx={{
                     borderRadius: '8px',
-                    backgroundColor: viewMode === 'grid' ? 'rgba(139, 92, 246, 0.15)' : 'transparent',
+                    backgroundColor:
+                      viewMode === 'grid'
+                        ? 'rgba(139,92,246,0.15)'
+                        : 'transparent',
                     color: viewMode === 'grid' ? '#7C3AED' : '#94A3B8',
                   }}
                 >
@@ -434,7 +561,10 @@ const Home = () => {
                   onClick={() => setViewMode('table')}
                   sx={{
                     borderRadius: '8px',
-                    backgroundColor: viewMode === 'table' ? 'rgba(139, 92, 246, 0.15)' : 'transparent',
+                    backgroundColor:
+                      viewMode === 'table'
+                        ? 'rgba(139,92,246,0.15)'
+                        : 'transparent',
                     color: viewMode === 'table' ? '#7C3AED' : '#94A3B8',
                   }}
                 >
@@ -444,17 +574,10 @@ const Home = () => {
             </Box>
           </Box>
 
-          {/* Category Filter Pills */}
-          <Box
-            sx={{
-              display: 'flex',
-              gap: 1.2,
-              flexWrap: 'wrap',
-              mb: 4,
-            }}
-          >
+          <Box sx={{ display: 'flex', gap: 1.2, flexWrap: 'wrap', mb: 4 }}>
             {CATEGORIES.map((cat) => {
               const isSelected = selectedCategory === cat;
+
               return (
                 <Chip
                   key={cat}
@@ -471,7 +594,9 @@ const Home = () => {
                     backgroundColor: isSelected ? '#8B5CF6' : '#FFFFFF',
                     color: isSelected ? '#FFFFFF' : '#475569',
                     border: isSelected ? '1px solid #8B5CF6' : '1px solid #E2E8F0',
-                    boxShadow: isSelected ? '0 6px 16px rgba(139, 92, 246, 0.25)' : '0 2px 6px rgba(0,0,0,0.02)',
+                    boxShadow: isSelected
+                      ? '0 6px 16px rgba(139,92,246,0.25)'
+                      : '0 2px 6px rgba(0,0,0,0.02)',
                     '&:hover': {
                       backgroundColor: isSelected ? '#7C3AED' : '#F5F3FF',
                       color: isSelected ? '#FFFFFF' : '#7C3AED',
@@ -483,17 +608,71 @@ const Home = () => {
             })}
           </Box>
 
-          {/* Content: Grid or Table */}
-          {viewMode === 'grid' ? (
-            <Grid container spacing={3.5}>
-              {filteredTrips.map((trip) => (
-                <Grid item xs={12} sm={6} md={4} key={trip.id}>
-                  <TripCard trip={trip} />
-                </Grid>
-              ))}
-            </Grid>
+          {filteredTrips.length > 0 ? (
+            viewMode === 'grid' ? (
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: {
+                    xs: 'minmax(0, 1fr)',
+                    sm: 'repeat(2, minmax(0, 1fr))',
+                    md: 'repeat(3, minmax(0, 1fr))',
+                  },
+                  gap: 3,
+                  alignItems: 'stretch',
+                  width: '100%',
+                }}
+              >
+                {filteredTrips.map((trip) => (
+                  <Box
+                    key={trip.id}
+                    sx={{
+                      display: 'flex',
+                      width: '100%',
+                      minWidth: 0,
+                      alignItems: 'stretch',
+                      '& > *': {
+                        width: '100%',
+                        minWidth: 0,
+                        height: '100%',
+                      },
+                    }}
+                  >
+                    <TripCard trip={trip} />
+                  </Box>
+                ))}
+              </Box>
+            ) : (
+              <TripTable trips={filteredTrips} />
+            )
           ) : (
-            <TripTable trips={filteredTrips} />
+            <Box
+              sx={{
+                py: 6,
+                px: 2,
+                textAlign: 'center',
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #E2E8F0',
+                borderRadius: '20px',
+              }}
+            >
+              <SearchIcon sx={{ fontSize: 42, color: '#A78BFA', mb: 1 }} />
+              <Typography
+                variant="h6"
+                sx={{ fontWeight: 800, color: '#1E293B', mb: 1 }}
+              >
+                No trips found
+              </Typography>
+              <Typography variant="body2" sx={{ color: '#64748B', mb: 2 }}>
+                No trips match this category. Try selecting another category.
+              </Typography>
+              <Button
+                onClick={() => setSelectedCategory('All')}
+                sx={{ color: '#7C3AED', fontWeight: 700 }}
+              >
+                Clear Filters
+              </Button>
+            </Box>
           )}
         </Box>
       </Container>

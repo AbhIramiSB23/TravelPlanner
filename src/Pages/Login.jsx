@@ -1,225 +1,335 @@
+
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Container,
   Box,
+  Paper,
   Typography,
-  Card,
-  CardContent,
   TextField,
   Button,
-  Alert,
   InputAdornment,
+  IconButton
 } from '@mui/material';
-import ExploreIcon from '@mui/icons-material/Explore';
-import PersonOutlineIcon from '@mui/icons-material/PersonOutlined';
-import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
-import LoginIcon from '@mui/icons-material/Login';
-import FlightTakeoffIcon from '@mui/icons-material/FlightTakeoff';
 
-const Login = () => {
-  const navigate = useNavigate();
-
-  // Form states for Username and Password
+function Login() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
 
-  // Handle Login submission
+  const navigate = useNavigate();
+
   const handleLogin = (e) => {
     e.preventDefault();
 
-    // Check that both fields are not empty
-    if (!username.trim() || !password.trim()) {
-      setErrorMessage('Please enter both Username and Password.');
-      return;
+    if (username.trim() && password.trim()) {
+      navigate('/home');
     }
-
-    // Clear error message and navigate directly to Home page
-    setErrorMessage('');
-    navigate('/home');
   };
 
   return (
     <Box
       sx={{
-        py: { xs: 6, md: 10 },
-        minHeight: 'calc(100vh - 160px)',
+        minHeight: '100vh',
         display: 'flex',
-        alignItems: 'center',
         justifyContent: 'center',
+        alignItems: 'center',
+        p: 2,
+        background: 'linear-gradient(135deg, #f4efff, #fff0f7)'
       }}
     >
-      <Container maxWidth="sm">
-        <Card
+      <Paper
+        elevation={0}
+        sx={{
+          display: 'flex',
+          width: '100%',
+          maxWidth: 850,
+          minHeight: { md: 490 },
+          overflow: 'hidden',
+          borderRadius: 4,
+          border: '1px solid rgba(255,255,255,0.8)',
+          boxShadow: '0 18px 50px rgba(95,55,150,0.13)'
+        }}
+      >
+        {/* Left side */}
+        <Box
           sx={{
-            borderRadius: '28px',
-            p: { xs: 3, sm: 5 },
-            backgroundColor: '#FFFFFF',
-            border: '1px solid rgba(226, 232, 240, 0.9)',
-            boxShadow: '0 20px 45px -10px rgba(139, 92, 246, 0.15)',
-            position: 'relative',
-            overflow: 'hidden',
+            flex: 1,
+            display: { xs: 'none', md: 'flex' },
+            flexDirection: 'column',
+            justifyContent: 'space-between',
+            p: 4,
+            color: 'white',
+            background:
+              'linear-gradient(145deg, #7c3aed, #a855f7, #ec4899)'
           }}
         >
-          {/* Decorative Top Accent Gradient */}
-          <Box
-            sx={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              height: 5,
-              background: 'linear-gradient(90deg, #8B5CF6 0%, #EC4899 50%, #FB923C 100%)',
-            }}
-          />
+          <Box>
+            <Typography
+              sx={{
+                fontSize: 21,
+                fontWeight: 800,
+                letterSpacing: '-0.5px'
+              }}
+            >
+              ✈ Travel Planner
+            </Typography>
 
-          {/* Header & Branding */}
-          <Box sx={{ textAlign: 'center', mb: 4, mt: 1 }}>
+            <Typography
+              sx={{
+                mt: 5,
+                fontSize: 32,
+                lineHeight: 1.25,
+                fontWeight: 800,
+                letterSpacing: '-0.6px'
+              }}
+            >
+              Your next
+              <br />
+              adventure
+              <br />
+              starts here.
+            </Typography>
+
+            <Typography
+              sx={{
+                mt: 2,
+                maxWidth: 290,
+                fontSize: 13,
+                lineHeight: 1.9,
+                color: 'rgba(255,255,255,0.88)'
+              }}
+            >
+              Discover new places, organise your trips, and
+              create unforgettable travel memories.
+            </Typography>
+
             <Box
               sx={{
-                width: 60,
-                height: 60,
-                borderRadius: '18px',
-                background: 'linear-gradient(135deg, #8B5CF6 0%, #EC4899 50%, #FB923C 100%)',
+                mt: 3,
+                p: 2,
+                textAlign: 'center',
+                borderRadius: 3,
+                background: 'rgba(255,255,255,0.13)',
+                border: '1px solid rgba(255,255,255,0.15)'
+              }}
+            >
+              <Typography sx={{ fontSize: 35 }}>
+                🌍 ✈️ 🏝️
+              </Typography>
+
+              <Typography fontWeight={700} fontSize={13} sx={{ mt: 0.5 }}>
+                Explore. Dream. Discover.
+              </Typography>
+            </Box>
+          </Box>
+
+          <Typography sx={{ fontSize: 11, opacity: 0.8 }}>
+            Your journey. Your memories. Your story.
+          </Typography>
+        </Box>
+
+        {/* Right side login form */}
+        <Box
+          sx={{
+            flex: 1,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            p: { xs: 3, sm: 4, md: 4 },
+            backgroundColor: '#ffffff'
+          }}
+        >
+          <Box sx={{ width: '100%', maxWidth: 340 }}>
+            <Box
+              sx={{
+                width: 46,
+                height: 46,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
+                borderRadius: 2.5,
                 color: 'white',
-                margin: '0 auto 16px',
-                boxShadow: '0 10px 25px rgba(139, 92, 246, 0.3)',
+                fontSize: 23,
+                background: 'linear-gradient(135deg, #8b5cf6, #ec4899)',
+                boxShadow: '0 5px 12px rgba(139,92,246,0.2)',
+                mb: 2
               }}
             >
-              <ExploreIcon sx={{ fontSize: 32 }} />
+              ✈
             </Box>
 
             <Typography
-              variant="h4"
               sx={{
+                color: '#251b38',
+                fontSize: 28,
                 fontWeight: 800,
-                fontSize: { xs: '1.75rem', sm: '2.1rem' },
-                background: 'linear-gradient(135deg, #7C3AED 0%, #DB2777 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                mb: 1,
+                letterSpacing: '-0.7px'
               }}
             >
-              Wanderlust
+              Welcome back!
             </Typography>
 
-            <Typography variant="body2" sx={{ color: '#64748B', maxWidth: 360, margin: '0 auto' }}>
-              Welcome! Please log in with your credentials to access your personal travel planner.
-            </Typography>
-          </Box>
-
-          {/* Validation Error Alert */}
-          {errorMessage && (
-            <Alert
-              severity="error"
+            <Typography
               sx={{
+                color: '#898296',
+                mt: 1,
                 mb: 3,
-                borderRadius: '14px',
-                fontWeight: 600,
+                fontSize: 13,
+                lineHeight: 1.7
               }}
             >
-              {errorMessage}
-            </Alert>
-          )}
+              Sign in to plan your next adventure.
+            </Typography>
 
-          {/* Login Form */}
-          <Box component="form" onSubmit={handleLogin} noValidate sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-            {/* Username Input */}
-            <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#334155', mb: 0.8, fontSize: '0.88rem' }}>
+            <Box component="form" onSubmit={handleLogin}>
+              <Typography
+                sx={{
+                  mb: 1,
+                  color: '#302744',
+                  fontWeight: 700,
+                  fontSize: 13
+                }}
+              >
                 Username
               </Typography>
+
               <TextField
                 fullWidth
+                size="small"
                 placeholder="Enter your username"
                 value={username}
-                onChange={(e) => {
-                  setUsername(e.target.value);
-                  if (errorMessage) setErrorMessage('');
+                onChange={(e) => setUsername(e.target.value)}
+                required
+                autoComplete="username"
+                sx={{
+                  mb: 2,
+                  '& .MuiOutlinedInput-root': {
+                    borderRadius: 2,
+                    backgroundColor: '#faf9fc',
+                    fontSize: 13,
+                    '& fieldset': {
+                      borderColor: '#e9e4f0'
+                    },
+                    '&:hover fieldset': {
+                      borderColor: '#c4b5fd'
+                    },
+                    '&.Mui-focused fieldset': {
+                      borderColor: '#8b5cf6'
+                    }
+                  }
                 }}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <PersonOutlineIcon sx={{ color: '#8B5CF6' }} />
+                      <Box component="span" sx={{ fontSize: 15 }}>
+                        👤
+                      </Box>
                     </InputAdornment>
-                  ),
+                  )
                 }}
               />
-            </Box>
 
-            {/* Password Input */}
-            <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: '#334155', mb: 0.8, fontSize: '0.88rem' }}>
+              <Typography
+                sx={{
+                  mb: 1,
+                  color: '#302744',
+                  fontWeight: 700,
+                  fontSize: 13
+                }}
+              >
                 Password
               </Typography>
+
               <TextField
                 fullWidth
-                type="password"
+                size="small"
                 placeholder="Enter your password"
+                type={showPassword ? 'text' : 'password'}
                 value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value);
-                  if (errorMessage) setErrorMessage('');
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoComplete="current-password"
+                sx={{
+                  mb: 2.5,
+                  '& .MuiOutlinedInput-root': {
+                    borderRadius: 2,
+                    backgroundColor: '#faf9fc',
+                    fontSize: 13,
+                    '& fieldset': {
+                      borderColor: '#e9e4f0'
+                    },
+                    '&:hover fieldset': {
+                      borderColor: '#c4b5fd'
+                    },
+                    '&.Mui-focused fieldset': {
+                      borderColor: '#8b5cf6'
+                    }
+                  }
                 }}
                 InputProps={{
                   startAdornment: (
                     <InputAdornment position="start">
-                      <LockOutlinedIcon sx={{ color: '#EC4899' }} />
+                      <Box component="span" sx={{ fontSize: 15 }}>
+                        🔒
+                      </Box>
                     </InputAdornment>
                   ),
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        size="small"
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        aria-label="Show or hide password"
+                      >
+                        <Box component="span" sx={{ fontSize: 15 }}>
+                          {showPassword ? '🙈' : '👁️'}
+                        </Box>
+                      </IconButton>
+                    </InputAdornment>
+                  )
                 }}
               />
+
+              <Button
+                type="submit"
+                fullWidth
+                variant="contained"
+                sx={{
+                  py: 1.25,
+                  borderRadius: 2,
+                  textTransform: 'none',
+                  fontSize: 14,
+                  fontWeight: 700,
+                  background: 'linear-gradient(90deg, #8b5cf6, #ec4899)',
+                  boxShadow: '0 7px 16px rgba(139,92,246,0.2)',
+                  transition: '0.25s',
+                  '&:hover': {
+                    background: 'linear-gradient(90deg, #7c3aed, #db2777)',
+                    transform: 'translateY(-1px)',
+                    boxShadow: '0 9px 20px rgba(139,92,246,0.3)'
+                  }
+                }}
+              >
+                Login to your account →
+              </Button>
             </Box>
 
-            {/* Login Button */}
-            <Button
-              type="submit"
-              variant="contained"
-              fullWidth
-              size="large"
-              startIcon={<LoginIcon />}
+            <Typography
+              textAlign="center"
               sx={{
-                mt: 1.5,
-                py: 1.4,
-                borderRadius: '14px',
-                fontWeight: 700,
-                fontSize: '1rem',
-                background: 'linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%)',
-                boxShadow: '0 8px 24px rgba(139, 92, 246, 0.28)',
-                '&:hover': {
-                  background: 'linear-gradient(135deg, #7C3AED 0%, #DB2777 100%)',
-                  transform: 'translateY(-2px)',
-                  boxShadow: '0 12px 28px rgba(139, 92, 246, 0.38)',
-                },
+                mt: 3,
+                color: '#a09aad',
+                fontSize: 11
               }}
             >
-              Log In
-            </Button>
-          </Box>
-
-          {/* Quick Demo Helper Notice */}
-          <Box
-            sx={{
-              mt: 4,
-              p: 2,
-              borderRadius: '16px',
-              backgroundColor: '#F8FAFC',
-              border: '1px dashed #CBD5E1',
-              textAlign: 'center',
-            }}
-          >
-            <Typography variant="caption" sx={{ color: '#64748B', fontWeight: 600, display: 'block' }}>
-              💡 <strong>Frontend Demo:</strong> Enter any username and password to proceed to your Home travel dashboard.
+              Your next adventure is just a step away ✨
             </Typography>
           </Box>
-        </Card>
-      </Container>
+        </Box>
+      </Paper>
     </Box>
   );
-};
+}
 
 export default Login;

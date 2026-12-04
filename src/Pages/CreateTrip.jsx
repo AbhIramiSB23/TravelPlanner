@@ -11,10 +11,18 @@ const CreateTrip = () => {
   const navigate = useNavigate();
   const { addTrip } = useTrips();
 
-  const handleCreateSubmit = (newTripData) => {
-    const created = addTrip(newTripData);
+
+  const handleCreateSubmit = async (newTripData) => {
+  try {
+    const created = await addTrip(newTripData);
     navigate(`/trip-details/${created.id}`);
-  };
+  } catch (error) {
+    console.error('Create trip error:', error);
+    window.alert(
+      'Failed to create trip. Make sure JSON Server is running on port 5000.'
+    );
+  }
+};
 
   return (
     <Box sx={{ py: { xs: 3, md: 5 }, minHeight: 'calc(100vh - 160px)' }}>

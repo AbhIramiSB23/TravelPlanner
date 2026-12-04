@@ -1,80 +1,81 @@
+
 import React from 'react';
-import { Route, Routes } from "react-router-dom";
-import { ThemeProvider, CssBaseline, Snackbar, Alert, Box } from "@mui/material";
-import theme from "./theme";
-import { TripProvider, useTrips } from "./context/TripContext";
-import Header from "./Components/Header";
-import Footer from "./Components/Footer";
-import Home from "./Pages/Home";
-import Dashboard from "./Pages/Dashboard";
-import MyTrip from "./Pages/MyTrip";
-import CreateTrip from "./Pages/CreateTrip";
-import EditTrip from "./Pages/EditTrip";
-import TripDetails from "./Pages/TripDetails";
-import Login from "./Pages/Login";
-import "./App.css";
+import { Routes, Route } from 'react-router-dom';
+import { ThemeProvider, CssBaseline } from '@mui/material';
 
-const NotificationSnackbar = () => {
-  const { notification, closeNotification } = useTrips();
+import theme from './theme';
+import { TripProvider } from './context/TripContext';
 
-  if (!notification) return null;
+import Login from './Pages/Login';
+import Home from './Pages/Home';
+import Dashboard from './Pages/Dashboard';
+import MyTrip from './Pages/MyTrip';
+import CreateTrip from './Pages/CreateTrip';
+import EditTrip from './Pages/EditTrip';
+import TripDetails from './Pages/TripDetails';
+import AdminDashboard from './Pages/AdminDashboard';
+import NewTrip from './Components/NewTrip';
 
-  return (
-    <Snackbar
-      open={Boolean(notification)}
-      autoHideDuration={4000}
-      onClose={closeNotification}
-      anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
-    >
-      <Alert
-        onClose={closeNotification}
-        severity={notification.severity || 'success'}
-        variant="filled"
-        sx={{
-          borderRadius: '14px',
-          fontWeight: 600,
-          boxShadow: '0 8px 24px rgba(0,0,0,0.15)',
-        }}
-      >
-        {notification.message}
-      </Alert>
-    </Snackbar>
-  );
-};
+import Header from './Components/Header';
+import Footer from './Components/Footer';
+
+import './App.css';
 
 function App() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
+
       <TripProvider>
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            minHeight: '100vh',
-            backgroundColor: 'background.default',
-          }}
-        >
-          <Header />
-          <Box component="main" sx={{ flexGrow: 1 }}>
-            <Routes>
-              {/* Default route is Login page */}
-              <Route path="/" element={<Login />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/home" element={<Home />} />
-              <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/create-trip" element={<CreateTrip />} />
-              <Route path="/edit-trip/:id" element={<EditTrip />} />
-              <Route path="/my-trip" element={<MyTrip />} />
-              <Route path="/trip-details" element={<TripDetails />} />
-              <Route path="/trip-details/:id" element={<TripDetails />} />
-              {/* Fallback route */}
-              <Route path="*" element={<Login />} />
-            </Routes>
-          </Box>
-          <Footer />
-          <NotificationSnackbar />
-        </Box>
+        <Routes>
+          <Route path="/" element={<Login />} />
+          <Route path="/login" element={<Login />} />
+
+          <Route
+            path="/home"
+            element={<><Header /><Home /><Footer /></>}
+          />
+
+          <Route
+            path="/dashboard"
+            element={<><Header /><Dashboard /><Footer /></>}
+          />
+
+          <Route
+            path="/my-trip"
+            element={<><Header /><MyTrip /><Footer /></>}
+          />
+
+          <Route
+            path="/create-trip"
+            element={<><Header /><CreateTrip /><Footer /></>}
+          />
+
+          <Route
+            path="/edit-trip/:id"
+            element={<><Header /><EditTrip /><Footer /></>}
+          />
+
+          <Route
+            path="/trip-details"
+            element={<><Header /><TripDetails /><Footer /></>}
+          />
+
+          <Route
+            path="/trip-details/:id"
+            element={<><Header /><TripDetails /><Footer /></>}
+          />
+
+          <Route
+            path="/NewTrip"
+            element={<><Header /><NewTrip /><Footer /></>}
+          />
+
+          <Route
+            path="/admin"
+            element={<><Header /><AdminDashboard /><Footer /></>}
+          />
+        </Routes>
       </TripProvider>
     </ThemeProvider>
   );
