@@ -1,5 +1,5 @@
 
-const BASE_URL = 'http://localhost:5000/trips';
+const BASE_URL = 'https://travelplannerbe-6ntv.onrender.com';
 
 export const getTrips = async () => {
   const response = await fetch(BASE_URL);
